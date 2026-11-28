@@ -1,0 +1,113 @@
+:root {
+  --app-bar-height: 64px;
+  --brand-color: #1677ff;
+  --workspace-background: #f5f5f5;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-color);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.brand span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--brand-color);
+  color: white;
+}
+
+.auth-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--workspace-background);
+}
+
+.auth-card {
+  width: min(100%, 420px);
+}
+
+.auth-card h2.ant-typography {
+  margin: 24px 0;
+}
+
+.auth-alert {
+  margin-bottom: 16px;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.workspace {
+  height: 100dvh;
+  padding-top: var(--app-bar-height);
+}
+
+.app-bar.ant-layout-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: var(--app-bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.account-button.ant-btn {
+  height: 40px;
+  padding: 3px;
+}
+
+.account-button .ant-avatar {
+  background: var(--brand-color);
+}
+
+.workspace-body {
+  min-height: 0;
+}
+
+.sidebar {
+  border-inline-end: 1px solid #e5e7eb;
+}
+
+.sidebar .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.sidebar .ant-menu {
+  border-inline-end: 0;
+}
+
+.sidebar-toggle.ant-btn {
+  align-self: center;
+}
+
+.workspace-content {
+  overflow: auto;
+  background: var(--workspace-background);
+}
