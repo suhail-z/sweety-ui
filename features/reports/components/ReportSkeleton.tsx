@@ -13,6 +13,7 @@ export default function ReportSkeleton({ daily }: { daily: boolean }) {
       {daily && <div className="report-skeleton-rows">
         {[0, 1, 2].map(row => <Skeleton.Input key={row} block />)}
       </div>}
+      {!daily && <div className="trend-card trend-chart trend-skeleton" data-testid="trend-skeleton" />}
     </div>
   );
 }

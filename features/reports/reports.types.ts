@@ -1,3 +1,5 @@
+import type { ReadingSlot } from '../glucose.constants';
+
 export type ReportType = 'daily' | 'month-to-date' | 'previous-month';
 
 export interface ReportReading {
@@ -15,4 +17,15 @@ export interface ReportResponse {
   isEmpty: boolean;
   summary: { count: number; highest: number | null; lowest: number | null; average: number | null };
   readings?: ReportReading[];
+  dailySeries?: DailySeriesPoint[];
+}
+
+export interface DailySeriesPoint {
+  date: string;
+  readingDate?: string;
+  count: number;
+  average: number;
+  highest: number;
+  lowest: number;
+  bySlot: Record<ReadingSlot, number | null>;
 }

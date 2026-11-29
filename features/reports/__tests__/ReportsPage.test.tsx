@@ -87,6 +87,18 @@ it('shows API stats, period, and readings in API order and announces completion'
     expect(screen.getAllByText(value).some(element => element.tagName === 'DD')).toBe(true);
   }
   expect(screen.getByText('Daily report loaded, 2 readings').getAttribute('aria-live')).toBe('polite');
+  expect(screen.queryByRole('heading', { name: 'Glucose trend' })).toBeNull();
+});
+
+it('shows a trend loading placeholder for a monthly first load', async () => {
+  const initial = deferred<ReportResponse>();
+  request.mockReturnValueOnce(initial.promise);
+  window.history.replaceState(null, '', '/reports?type=month-to-date&date=' + date);
+  render(<ReportsPage />);
+  expect(screen.getByTestId('trend-skeleton')).toBeTruthy();
+  await act(async () => initial.resolve({ ...report('month-to-date'), isEmpty: true, dailySeries: [] }));
+  expect(screen.queryByTestId('trend-skeleton')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Glucose trend' })).toBeNull();
 });
 
 it('moves tab focus and selection with arrow, Home, and End keys and pushes URL updates', async () => {

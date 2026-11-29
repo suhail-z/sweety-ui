@@ -1,4 +1,5 @@
 import { GLUCOSE_UNIT } from '../reports.constants';
+import GlucoseValue from '../../GlucoseValue';
 import type { ReportReading } from '../reports.types';
 
 export default function DailyReadingsList({ readings }: { readings: ReportReading[] }) {
@@ -10,7 +11,7 @@ export default function DailyReadingsList({ readings }: { readings: ReportReadin
           <thead><tr><th scope="col">Reading slot</th><th scope="col">Glucose (mg/dL)</th></tr></thead>
           <tbody>
             {readings.map(reading => (
-              <tr key={reading.id}><td>{reading.slotLabel}</td><td>{reading.valueMgDl}</td></tr>
+              <tr key={reading.id}><td>{reading.slotLabel}</td><td><GlucoseValue value={reading.valueMgDl} /></td></tr>
             ))}
           </tbody>
         </table>
@@ -19,7 +20,7 @@ export default function DailyReadingsList({ readings }: { readings: ReportReadin
         {readings.map(reading => (
           <li key={reading.id}>
             <span>{reading.slotLabel}</span>
-            <strong>{reading.valueMgDl} <small>{GLUCOSE_UNIT}</small></strong>
+            <strong><GlucoseValue value={reading.valueMgDl} /> <small>{GLUCOSE_UNIT}</small></strong>
           </li>
         ))}
       </ul>

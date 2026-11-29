@@ -6,13 +6,8 @@ import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-de
 import { Alert, Button, DatePicker, Form, InputNumber, Modal, Pagination, Select, Table } from 'antd';
 import dayjs from 'dayjs';
 import { authenticatedRequest, authError } from '../utils/auth';
-
-const slots = [
-  { value: 'MORNING_FASTING', label: 'Morning fasting' },
-  { value: 'AFTER_BREAKFAST', label: 'After breakfast' },
-  { value: 'AFTER_LUNCH', label: 'After lunch' },
-  { value: 'AFTER_DINNER', label: 'After dinner' },
-];
+import { readingSlots as slots } from '../features/glucose.constants';
+import GlucoseValue from '../features/GlucoseValue';
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 const dateFormat = 'YYYY-MM-DD';
@@ -22,7 +17,7 @@ const displayDate = date => dateFormatter.format(new Date(date));
 const columns = [
   { title: 'Date', dataIndex: 'readingDate', render: displayDate },
   { title: 'Reading slot', dataIndex: 'slotLabel' },
-  { title: 'Glucose (mg/dL)', dataIndex: 'valueMgDl', align: 'right' },
+  { title: 'Glucose (mg/dL)', dataIndex: 'valueMgDl', align: 'right', render: value => <GlucoseValue value={value} /> },
 ];
 
 const dialogSettings = {
@@ -116,11 +111,6 @@ export default function MyReadings() {
     <section className="readings-page" aria-labelledby="readings-title">
       <div className="readings-header">
         <h1 id="readings-title">My Readings</h1>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => showDialog('create')}>
-          New reading
-        </Button>
-      </div>
-      <div>
         <DatePicker.RangePicker
           aria-label="Reading date range"
           placeholder={['Start date', 'End date']}
@@ -133,12 +123,16 @@ export default function MyReadings() {
             to: dates?.[1].format(dateFormat) ?? '',
           })}
         />
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => showDialog('create')}>
+          New reading
+        </Button>
       </div>
       {error && (
         <Alert className="readings-alert" type="error" showIcon message={error}
           action={<Button onClick={() => loadPage()}>Retry</Button>} />
       )}
       <Table
+        size="small"
         rowKey="id"
         columns={[
           ...columns,
@@ -148,9 +142,24 @@ export default function MyReadings() {
             align: 'right',
             render: (_, row) => (
               <div className="reading-actions">
-                <Button type="text" aria-label="View reading" icon={<EyeOutlined />} onClick={() => showDialog('view', row)} />
-                <Button type="text" aria-label="Edit reading" icon={<EditOutlined />} onClick={() => showDialog('edit', row)} />
-                <Button type="text" danger aria-label="Delete reading" icon={<DeleteOutlined />} onClick={() => showDialog('delete', row)} />
+                <Button
+                  type="link"
+                  aria-label="View reading"
+                  icon={<EyeOutlined style={{ color: 'var(--color-primary)' }} />}
+                  onClick={() => showDialog('view', row)}
+                />
+                <Button
+                  type="link"
+                  aria-label="Edit reading"
+                  icon={<EditOutlined style={{ color: '#000' }} />}
+                  onClick={() => showDialog('edit', row)}
+                />
+                <Button
+                  type="link"
+                  aria-label="Delete reading"
+                  icon={<DeleteOutlined style={{ color: 'var(--color-error)' }} />}
+                  onClick={() => showDialog('delete', row)}
+                />
               </div>
             ),
           },
