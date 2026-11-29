@@ -208,18 +208,17 @@ export default function MyReadings() {
           <Form.Item name="readingDate" label="Date" rules={[
             { required: true, message: 'Enter a reading date.' },
             { validator: (_, date) => !date || !date.isAfter(dayjs(), 'day')
-              ? Promise.resolve() : Promise.reject(new Error('Reading date cannot be in the future.')) },
+              ? Promise.resolve() : Promise.reject(new Error('Date cannot be in the future.')) },
           ]}>
-            <DatePicker format={pickerFormat}
-              disabledDate={date => date.isAfter(dayjs(), 'day')} />
+            <DatePicker format={pickerFormat} />
           </Form.Item>
           <Form.Item name="slot" label="Reading slot"
             rules={[{ required: true, message: 'Select a reading slot.' }]}>
             <Select options={slots} placeholder="Select a slot" />
           </Form.Item>
           <Form.Item name="valueMgDl" label="Glucose (mg/dL)" rules={[
-            { required: true, message: 'Enter a glucose reading.' },
-            { type: 'integer', min: 40, max: 600, message: 'Enter a whole number between 40 and 600.' },
+            { required: true, message: 'Please enter a glucose value.' },
+            { type: 'integer', min: 40, max: 600, message: 'Value must be between 40 and 600 mg/dl.' },
           ]}>
             <InputNumber controls={false} suffix="mg/dL" />
           </Form.Item>

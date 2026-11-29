@@ -35,10 +35,10 @@ const date = '2026-11-04';
 function report(type: ReportType = 'daily'): ReportResponse {
   return {
     report: type, selectedDate: date, period: { from: date, to: date, label: 'API period label' },
-    isEmpty: false, summary: { count: 2, highest: 130, lowest: 110, average: 120 },
+    isEmpty: false, summary: { count: 2, highest: 131, lowest: 110, average: 120.5 },
     readings: [
-      { id: '1', readingDate: date, slot: 'B', slotLabel: 'Morning fasting', valueMgDl: 130 },
-      { id: '2', readingDate: date, slot: 'A', slotLabel: 'After lunch', valueMgDl: 110 },
+      { id: '1', readingDate: date, slot: 'MORNING_FASTING', slotLabel: 'Morning fasting', valueMgDl: 131 },
+      { id: '2', readingDate: date, slot: 'AFTER_LUNCH', slotLabel: 'After lunch', valueMgDl: 110 },
     ],
   };
 }
@@ -83,11 +83,32 @@ it('shows API stats, period, and readings in API order and announces completion'
   expect(within(table).getAllByRole('row').slice(1).map(row => within(row).getAllByRole('cell')[0].textContent))
     .toEqual(['Morning fasting', 'After lunch']);
   expect(screen.getByText('API period label')).toBeTruthy();
-  for (const value of ['130', '110', '120.0', '2']) {
+  for (const value of ['131', '110', '120.5', '2']) {
     expect(screen.getAllByText(value).some(element => element.tagName === 'DD')).toBe(true);
   }
   expect(screen.getByText('Daily report loaded, 2 readings').getAttribute('aria-live')).toBe('polite');
   expect(screen.queryByRole('heading', { name: 'Glucose trend' })).toBeNull();
+});
+
+it('keeps Oct 15 selected across the three report periods', async () => {
+  const selectedDate = '2026-10-15';
+  window.history.replaceState(null, '', '/reports?type=daily&date=' + selectedDate);
+  const periods = {
+    daily: { from: selectedDate, to: selectedDate, label: 'Oct 15, 2026' },
+    'month-to-date': { from: '2026-10-01', to: selectedDate, label: 'Oct 1, 2026 – Oct 15, 2026' },
+    'previous-month': { from: '2026-09-01', to: '2026-09-30', label: 'Sep 1, 2026 – Sep 30, 2026' },
+  };
+  request.mockImplementation(async type => ({ ...report(type), selectedDate, period: periods[type] }));
+  render(<ReportsPage />);
+
+  for (const [type, tab] of [
+    ['daily', 'Daily'], ['month-to-date', 'Month to date'], ['previous-month', 'Previous month'],
+  ] as const) {
+    if (type !== 'daily') fireEvent.click(screen.getByRole('tab', { name: tab }));
+    const period = await screen.findByText(periods[type].label);
+    expect(period).toBeTruthy();
+    expect(request).toHaveBeenLastCalledWith(type, selectedDate, expect.any(AbortSignal));
+  }
 });
 
 it('shows a trend loading placeholder for a monthly first load', async () => {
