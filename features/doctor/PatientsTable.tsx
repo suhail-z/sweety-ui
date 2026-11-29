@@ -3,7 +3,7 @@ import { Button, Table, type TableColumnsType } from 'antd';
 import { useCompactTable } from '../../components/useCompactTable';
 import type { Patient } from './api/doctorApi';
 
-export default function PatientsTable({ rows, onView }: { rows: Patient[]; onView: (row: Patient, button: HTMLButtonElement) => void }) {
+export default function PatientsTable({ rows, onView }: { rows: Patient[]; onView: (row: Patient, button: HTMLElement) => void }) {
   const compact = useCompactTable();
   const view = (row: Patient) => <Button className="patient-view" type="link" aria-label={`View ${row.fullName}`}
     icon={<EyeOutlined />} onClick={event => onView(row, event.currentTarget)} />;

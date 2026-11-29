@@ -29,7 +29,7 @@ export default function PatientsPage() {
   const input = draft?.origin === urlKey ? draft.value : search;
   const [selected, setSelected] = useState<Patient | null>(null);
   const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const { result, loading, error, retry } = usePatients(page, search);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function PatientsPage() {
       {meta && meta.total > 0 && !error && <footer className="patients-footer">
         <span>Showing {from}{rows.length ? '–' + (from + rows.length - 1) : ''} of {meta.total} patients</span>
         <ListPagination label="Patients pagination" current={page} pageSize={10} total={meta.total}
-          disabled={loading} onChange={next => updateUrl(next, search)} />
+          disabled={loading} onChange={(next: number) => updateUrl(next, search)} />
       </footer>}
       {selected && <PatientDetailsModal key={selected.id} patient={selected} open={open}
         onClose={() => setOpen(false)} afterClose={() => { setSelected(null); opener.current?.focus(); }} />}

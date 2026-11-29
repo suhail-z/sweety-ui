@@ -5,7 +5,7 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN mkdir -p public
-RUN SWEETY_DOCKER_BUILD=1 npm run build
+RUN npm run build
 
 FROM node:20-alpine
 WORKDIR /app

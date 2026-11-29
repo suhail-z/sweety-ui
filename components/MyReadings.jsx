@@ -34,6 +34,7 @@ export default function MyReadings() {
   return <ReadingsTable />;
 }
 
+/** @param {{ fetcher?: (params: URLSearchParams, signal: AbortSignal) => Promise<unknown>, readOnly?: boolean }} props */
 export function ReadingsTable({ fetcher, readOnly = false } = {}) {
   const router = useRouter();
   const compact = useCompactTable();
