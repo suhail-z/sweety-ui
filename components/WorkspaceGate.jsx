@@ -6,7 +6,7 @@ import { Alert, Button, Spin } from 'antd';
 import { workspaceUser } from '../utils/auth';
 import Workspace from './Workspace';
 
-export default function WorkspaceGate() {
+export default function WorkspaceGate({ section = 'readings' }) {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [error, setError] = useState('');
@@ -24,7 +24,7 @@ export default function WorkspaceGate() {
     return () => { active = false; };
   }, [attempt, router]);
 
-  if (user) return <Workspace user={user} />;
+  if (user) return <Workspace user={user} section={section} />;
 
   return (
     <main className="auth-screen">

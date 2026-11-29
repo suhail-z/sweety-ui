@@ -40,7 +40,7 @@ export default function AuthForm({ signup = false }) {
   }
 
   return (
-    <main className="auth-screen">
+    <main className={signup ? 'auth-screen auth-screen-signup' : 'auth-screen'}>
       <Card className="auth-card">
         <Brand />
         <Typography.Title level={2}>{signup ? 'Create an account' : 'Sign in'}</Typography.Title>

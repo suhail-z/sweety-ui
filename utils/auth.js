@@ -10,9 +10,27 @@ export async function authRequest(action, { method = 'GET', body } = {}) {
   }
 }
 
-export async function authError(response) {
+export async function authError(response, fallback = 'Something went wrong. Please try again.') {
   const body = await response.json().catch(() => null);
-  return new Error(body?.message || body?.error?.message || 'Something went wrong. Please try again.');
+  return new Error(body?.error?.message || body?.message || fallback);
+}
+
+/**
+ * @param {string} path
+ * @param {RequestInit} options
+ */
+export async function authenticatedRequest(path, options = {}, onUnauthorized = () => window.location.replace('/login')) {
+  const { signal } = options;
+  const send = () => fetch(path, { cache: 'no-store', ...options });
+  let response = await send();
+  if (response.status === 401) {
+    signal?.throwIfAborted();
+    const user = await workspaceUser();
+    signal?.throwIfAborted();
+    if (user) response = await send();
+    if (response.status === 401 && !signal?.aborted) onUnauthorized();
+  }
+  return response;
 }
 
 let pendingRefresh;

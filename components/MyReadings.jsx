@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
-import { Alert, Button, DatePicker, Descriptions, Form, InputNumber, Modal, Pagination, Select, Table } from 'antd';
+import { Alert, Button, DatePicker, Form, InputNumber, Modal, Pagination, Select, Table } from 'antd';
 import dayjs from 'dayjs';
-import { authError, workspaceUser } from '../utils/auth';
+import { authenticatedRequest, authError } from '../utils/auth';
 
 const slots = [
   { value: 'MORNING_FASTING', label: 'Morning fasting' },
@@ -44,12 +44,7 @@ export default function MyReadings() {
   const [saveError, setSaveError] = useState('');
 
   const request = useCallback(async (path, options) => {
-    const send = () => fetch('/api/glucose-readings' + path, { cache: 'no-store', ...options });
-    let response = await send();
-    if (response.status === 401 && !options?.signal?.aborted) {
-      if (await workspaceUser()) response = await send();
-      else if (!options?.signal?.aborted) router.replace('/login');
-    }
+    const response = await authenticatedRequest('/api/glucose-readings' + path, options, () => router.replace('/login'));
     if (!response.ok) throw await authError(response);
     if (response.status !== 204) return response.json();
   }, [router]);
@@ -217,16 +212,19 @@ export default function MyReadings() {
             { required: true, message: 'Enter a glucose reading.' },
             { type: 'integer', min: 40, max: 600, message: 'Enter a whole number between 40 and 600.' },
           ]}>
-            <InputNumber className="reading-value" controls={false} suffix="mg/dL" />
+            <InputNumber controls={false} suffix="mg/dL" />
           </Form.Item>
         </Form>}
         {mode === 'delete' && <p>Delete this glucose reading?</p>}
         {reading && !isForm && (
-          <Descriptions column={1} items={[
-            { key: 'date', label: 'Date', children: displayDate(reading.readingDate) },
-            { key: 'slot', label: 'Reading slot', children: reading.slotLabel },
-            { key: 'value', label: 'Glucose', children: reading.valueMgDl + ' mg/dL' },
-          ]} />
+          <dl className="reading-details">
+            <dt>Date</dt>
+            <dd>{displayDate(reading.readingDate)}</dd>
+            <dt>Reading slot</dt>
+            <dd>{reading.slotLabel}</dd>
+            <dt>Glucose</dt>
+            <dd>{reading.valueMgDl} mg/dL</dd>
+          </dl>
         )}
       </Modal>
     </section>
