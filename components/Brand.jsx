@@ -1,8 +1,9 @@
-export default function Brand() {
+export default function Brand({ compact = false }) {
   return (
     <div className="brand">
-      <span aria-hidden="true">S</span>
-      Sweety
+      <span aria-hidden={compact ? undefined : true} aria-label={compact ? 'Sweety' : undefined}
+        role={compact ? 'img' : undefined}>S</span>
+      {!compact && 'Sweety'}
     </div>
   );
 }
