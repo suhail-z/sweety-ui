@@ -203,6 +203,14 @@ body {
   padding: clamp(var(--space-4), 4vw, var(--space-8));
 }
 
+.readings-pagination {
+  margin-top: var(--space-4);
+}
+
+.readings-pagination .ant-pagination {
+  row-gap: var(--space-2);
+}
+
 .readings-header {
   display: flex;
   align-items: center;
@@ -219,6 +227,11 @@ body {
 
 .readings-alert {
   margin-bottom: var(--space-4);
+}
+
+.reading-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .reading-value.ant-input-number {

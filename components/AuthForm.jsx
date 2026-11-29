@@ -7,6 +7,20 @@ import { Alert, Button, Card, Form, Input, Typography } from 'antd';
 import { authError, authRequest } from '../utils/auth';
 import Brand from './Brand';
 
+const internationalMobilePattern = /^\+[1-9][0-9]{7,14}$/;
+const emailPattern = /^[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+$/;
+
+function normalizeMobileNumber(value) {
+  const number = value?.trim().replace(/[\p{Zs}\p{Pd}()]/gu, '');
+  if (number?.startsWith('00')) return '+' + number.slice(2);
+  if (number && /^[1-9][0-9]{9}$/.test(number)) return '+91' + number;
+  return number;
+}
+
+function isValidEmail(value) {
+  return value.length <= 254 && emailPattern.test(value);
+}
+
 export default function AuthForm({ signup = false }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -31,29 +45,55 @@ export default function AuthForm({ signup = false }) {
         <Brand />
         <Typography.Title level={2}>{signup ? 'Create an account' : 'Sign in'}</Typography.Title>
         {error && <Alert className="auth-alert" type="error" showIcon message={error} />}
-        <Form layout="vertical" requiredMark={false} onFinish={submit} disabled={pending}>
+        <Form layout="vertical" requiredMark={true} onFinish={submit} disabled={pending}>
           {signup && (
             <Form.Item name="fullName" label="Full name" rules={[{ required: true, whitespace: true }]}>
               <Input autoComplete="name" />
             </Form.Item>
           )}
-          <Form.Item name="mobileNumber" label="Mobile number"
-            normalize={signup ? (value) => {
-              const prefix = value.trimStart().startsWith('+') ? '+' : '';
-              return prefix + value.replace(/[^0-9]/g, '').slice(0, 12);
-            } : undefined}
-            rules={[
+          {signup ? (
+            <Form.Item name="mobileNumber" label="Mobile number"
+              extra="For numbers outside India, include the country code." rules={[
               { required: true },
               {
-                pattern: signup ? /^\+[1-9][0-9]{7,11}$/ : /^\+[1-9][0-9]{7,14}$/,
-                message: 'Enter an international number, such as +919876543210.',
+                transform: normalizeMobileNumber,
+                pattern: internationalMobilePattern,
+                message: 'Enter a valid mobile number, such as 9876543210.',
               },
             ]}>
-            <Input type="tel" autoComplete={signup ? 'tel' : 'username'} placeholder="+919876543210" />
-          </Form.Item>
+              <Input type="tel" autoComplete="tel" placeholder="9876543210" />
+            </Form.Item>
+          ) : (
+            <Form.Item name="identifier" label="Email or mobile number"
+              extra="For numbers outside India, include the country code." rules={[
+              { required: true, whitespace: true, message: 'Enter your email or mobile number.' },
+              {
+                validator: (_, value) => {
+                  const identifier = value?.trim();
+                  if (!identifier || internationalMobilePattern.test(normalizeMobileNumber(identifier))
+                    || isValidEmail(identifier)) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('Enter a valid email or international mobile number.'));
+                },
+              },
+            ]}>
+              <Input autoComplete="username" autoCapitalize="none" spellCheck={false} />
+            </Form.Item>
+          )}
           {signup && (
-            <Form.Item name="email" label="Email (optional)" rules={[{ type: 'email' }]}>
-              <Input type="email" autoComplete="email" />
+            <Form.Item name="email" label="Email" rules={[
+              { required: true, whitespace: true, message: 'Enter your email address.' },
+              {
+                validator: (_, value) => {
+                  const email = value?.trim();
+                  return !email || isValidEmail(email)
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('Enter a valid email address.'));
+                },
+              },
+            ]}>
+              <Input inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} />
             </Form.Item>
           )}
           <Form.Item name="password" label="Password" rules={[
