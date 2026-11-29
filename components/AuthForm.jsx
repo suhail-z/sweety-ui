@@ -134,7 +134,9 @@ export default function AuthForm({ signup = false, checkSession = false }) {
               } },
             ]}>
               <DatePicker format="YYYY-MM-DD" minDate={dayjs('1900-01-01')} maxDate={dayjs(today)}
-                autoComplete="bday" style={{ width: '100%' }} />
+                autoComplete="bday" style={{ width: '100%' }}
+                popupAlign={{ offset: [0, 0], overflow: { adjustX: 1, adjustY: 1, shiftX: true, shiftY: true } }}
+                classNames={{ popup: { root: 'signup-birth-date-popup' } }} />
             </Form.Item>
           )}
           <Form.Item name="password" label="Password" rules={[

@@ -69,6 +69,23 @@ it('renders an error, retries, and distinguishes empty and unmatched results', a
   await screen.findByText('No patients found');
 });
 
+it('shows empty patient reports without a My Readings action', async () => {
+  getPatientReport.mockImplementation(async (_patientId, report, date) => ({
+    report,
+    selectedDate: date,
+    period: { from: date, to: date, label: date },
+    isEmpty: true,
+    summary: { count: 0, highest: null, lowest: null, average: null },
+    readings: [],
+  }));
+  renderPage();
+  fireEvent.click(await screen.findByRole('button', { name: 'View Asha Nair' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Asha Nair' }));
+  fireEvent.click(dialog.getByRole('tab', { name: 'Reports' }));
+  await dialog.findByRole('heading', { name: 'No readings in this period' });
+  expect(dialog.queryByRole('button', { name: 'Go to My Readings' })).toBeNull();
+});
+
 it('loads tabs on demand, keeps selections and restores focus after Escape', async () => {
   renderPage();
   const opener = await screen.findByRole('button', { name: 'View Asha Nair' });

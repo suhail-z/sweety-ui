@@ -1,0 +1,14 @@
+.git
+.env*
+*.env
+*.env.*
+.envrc*
+node_modules
+.next
+.next-dev
+dist
+build
+out
+coverage
+*.log
+*.tsbuildinfo

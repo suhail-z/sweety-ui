@@ -54,7 +54,8 @@ export function ReportsView({ type, date, onTypeChange, onDateChange, fetcher, e
             <div className={status === 'loading' ? 'report-refreshing' : undefined}>
               <ReportHeader data={data} />
               <ReportStatGrid summary={data.summary} />
-              {data.isEmpty ? <ReportEmptyState /> : data.report === 'daily' && <DailyReadingsList readings={data.readings ?? []} />}
+              {data.isEmpty ? <ReportEmptyState showReadingsAction={!embedded} />
+                : data.report === 'daily' && <DailyReadingsList readings={data.readings ?? []} />}
             </div>
             {type !== 'daily' && (data.report !== 'daily' && !data.isEmpty ? (
               <GlucoseTrendCard series={data.dailySeries ?? []} period={data.period} isRefetching={status === 'loading'} />

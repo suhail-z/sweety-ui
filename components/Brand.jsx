@@ -1,9 +1,16 @@
+import Image from 'next/image';
+
 export default function Brand({ compact = false }) {
   return (
     <div className="brand">
-      <span aria-hidden={compact ? undefined : true} aria-label={compact ? 'Sweety' : undefined}
-        role={compact ? 'img' : undefined}>S</span>
-      {!compact && 'Sweety'}
+      <Image
+        className={compact ? 'brand-logo brand-logo-compact' : 'brand-logo'}
+        src="/assets/sweety-logo.svg"
+        alt="Sweety"
+        width={64}
+        height={64}
+        unoptimized
+      />
     </div>
   );
 }

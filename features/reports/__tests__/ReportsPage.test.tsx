@@ -7,6 +7,7 @@ import { getReport } from '../api/reportsApi';
 import { formatReportDate, localToday } from '../reports.format';
 import type { ReportResponse, ReportType } from '../reports.types';
 import WorkspaceGate from '../../../components/WorkspaceGate';
+import { AuthProvider } from '../../../components/AuthContext';
 import { workspaceUser } from '../../../utils/auth';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
@@ -227,14 +228,15 @@ it('disables future calendar dates', async () => {
 
 it('protects the Reports route and marks its navigation link active when signed in', async () => {
   vi.mocked(workspaceUser).mockResolvedValueOnce(null);
-  const denied = render(<WorkspaceGate section="reports" />);
+  const denied = render(<WorkspaceGate section="reports" />, { wrapper: AuthProvider });
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
   expect(request).not.toHaveBeenCalled();
   denied.unmount();
 
-  vi.mocked(workspaceUser).mockResolvedValueOnce({ fullName: 'Test User' });
-  render(<WorkspaceGate section="reports" />);
+  vi.mocked(workspaceUser).mockResolvedValueOnce({ fullName: 'Test User', role: 'PATIENT' });
+  render(<WorkspaceGate section="reports" />, { wrapper: AuthProvider });
   const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
+  expect(screen.getByText('Test User')).toBeTruthy();
   const links = within(nav).getAllByRole('link');
   expect(links.map(link => link.textContent)).toEqual(['My Readings', 'Reports']);
   expect(links[1].getAttribute('aria-current')).toBe('page');

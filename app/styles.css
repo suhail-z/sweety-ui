@@ -61,21 +61,17 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  color: var(--color-primary);
-  font-size: var(--text-base);
-  font-weight: 650;
-  line-height: 1.25;
 }
 
-.brand span {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-text-on-primary);
+.brand-logo {
+  width: auto;
+  height: 40px;
+}
+
+.brand-logo-compact {
+  width: 40px;
+  object-fit: cover;
+  object-position: left;
 }
 
 .auth-screen {
@@ -118,6 +114,19 @@ body {
 
 .auth-screen-signup .auth-links {
   margin-top: var(--space-3);
+}
+
+.ant-picker-dropdown.signup-birth-date-popup .ant-picker-panel-container {
+  max-height: calc(100dvh - 8px);
+  overflow-y: auto;
+}
+
+.signup-birth-date-popup :is(.ant-picker-date-panel, .ant-picker-month-panel, .ant-picker-year-panel, .ant-picker-decade-panel) {
+  max-width: calc(100dvw - 16px);
+}
+
+.signup-birth-date-popup .ant-picker-date-panel .ant-picker-cell {
+  padding-block: 2px;
 }
 
 .auth-alert {
@@ -180,28 +189,43 @@ body {
   padding-bottom: var(--space-3);
 }
 
-.sidebar .brand {
-  flex: 0 0 var(--app-bar-height);
-  padding-inline: var(--space-5);
-  color: var(--color-text-on-primary);
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--app-bar-height);
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid rgb(255 255 255 / 28%);
 }
 
-.sidebar.ant-layout-sider-collapsed .brand {
+.sidebar.ant-layout-sider-collapsed .sidebar-header {
   justify-content: center;
-  padding-inline: 0;
 }
 
-.sidebar .brand span {
-  background: var(--color-primary-hover);
+.sidebar-user-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-on-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar .brand-logo {
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
 .sidebar .ant-menu {
   border-inline-end: 0;
 }
 
-.sidebar-toggle.ant-btn {
-  align-self: center;
+.sidebar-footer {
+  display: flex;
+  justify-content: center;
   margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid rgb(255 255 255 / 28%);
 }
 
 .workspace-content {

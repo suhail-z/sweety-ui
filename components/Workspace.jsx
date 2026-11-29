@@ -58,17 +58,22 @@ export default function Workspace({ user, section }) {
     <Layout hasSider className="workspace">
       <Layout.Sider theme="light" className="sidebar" width={184} collapsedWidth={80}
         collapsed={collapsed} breakpoint="lg" onCollapse={setCollapsed} trigger={null}>
-        <Brand compact={collapsed} />
+        <div className="sidebar-header">
+          <Brand compact={collapsed} />
+          {!collapsed && <span className="sidebar-user-name" title={user.fullName}>{user.fullName}</span>}
+        </div>
         <nav aria-label="Main navigation">
           <Menu mode="inline" selectedKeys={[section]} items={items} />
         </nav>
-        <Button type="text" className="sidebar-toggle"
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          onClick={() => setCollapsed(!collapsed)}>
-          {collapsed ? null : 'Collapse'}
-        </Button>
+        <div className="sidebar-footer">
+          <Button type="text" className="sidebar-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}>
+            {collapsed ? null : 'Collapse'}
+          </Button>
+        </div>
       </Layout.Sider>
       <Layout className="workspace-body">
         <Layout.Header className="app-bar">
