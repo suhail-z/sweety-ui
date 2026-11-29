@@ -9,14 +9,14 @@ interface Result {
   error: string | null;
 }
 
-export function useReport(type: ReportType, date: string) {
+export function useReport(type: ReportType, date: string, fetcher = getReport) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>({ request: null, data: null, error: null });
   const request = useMemo(() => ({ type, date, attempt }), [type, date, attempt]);
 
   useEffect(() => {
     const controller = new AbortController();
-    getReport(request.type, request.date, controller.signal).then(data => {
+    fetcher(request.type, request.date, controller.signal).then(data => {
       if (!controller.signal.aborted) setResult({ request, data, error: null });
     }).catch(error => {
       if (!controller.signal.aborted) {
@@ -24,7 +24,7 @@ export function useReport(type: ReportType, date: string) {
       }
     });
     return () => controller.abort();
-  }, [request]);
+  }, [request, fetcher]);
 
   const error = result.request === request ? result.error : null;
   const status = result.request !== request ? 'loading' : error ? 'error' : 'success';

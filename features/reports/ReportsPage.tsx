@@ -13,9 +13,25 @@ import { useReport } from './hooks/useReport';
 import { useReportParams } from './hooks/useReportParams';
 import { EMPTY_TITLE, REPORT_PANEL_ID, reportHeading } from './reports.constants';
 
+import type { getReport } from './api/reportsApi';
+import type { ReportType } from './reports.types';
+
 export default function ReportsPage() {
   const { type, date, setType, setDate } = useReportParams();
-  const { data, status, error, refetch } = useReport(type, date);
+  return <ReportsView type={type} date={date} onTypeChange={setType} onDateChange={setDate} />;
+}
+
+interface ReportsViewProps {
+  type: ReportType;
+  date: string;
+  onTypeChange: (type: ReportType) => void;
+  onDateChange: (date: string) => void;
+  fetcher?: typeof getReport;
+  embedded?: boolean;
+}
+
+export function ReportsView({ type, date, onTypeChange, onDateChange, fetcher, embedded }: ReportsViewProps) {
+  const { data, status, error, refetch } = useReport(type, date, fetcher);
   const announcement = status === 'success' && data
     ? data.isEmpty ? EMPTY_TITLE : `${reportHeading(data.report)} loaded, ${data.summary.count} ${data.summary.count === 1 ? 'reading' : 'readings'}`
     : '';
@@ -23,10 +39,10 @@ export default function ReportsPage() {
   return (
     <div className="reports-page">
       <div className="reports-toolbar">
-        <h1>Reports</h1>
+        {!embedded && <h1>Reports</h1>}
         <div className="report-controls">
-          <ReportTypeSwitch type={type} onChange={setType} />
-          <ReportDatePicker date={date} onChange={setDate} />
+          <ReportTypeSwitch type={type} onChange={onTypeChange} />
+          <ReportDatePicker date={date} onChange={onDateChange} />
         </div>
       </div>
       <section role="tabpanel" id={REPORT_PANEL_ID} aria-labelledby={`report-tab-${type}`}

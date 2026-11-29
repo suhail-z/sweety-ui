@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
-import { Alert, Button, DatePicker, Form, InputNumber, Modal, Pagination, Select, Table } from 'antd';
+import { Alert, Button, DatePicker, Form, InputNumber, Select, Table } from 'antd';
+import Modal from './Modal';
+import { useCompactTable } from './useCompactTable';
+import ListPagination from './ListPagination';
 import dayjs from 'dayjs';
 import { authenticatedRequest, authError } from '../utils/auth';
 import { readingSlots as slots } from '../features/glucose.constants';
@@ -28,7 +31,12 @@ const dialogSettings = {
 };
 
 export default function MyReadings() {
+  return <ReadingsTable />;
+}
+
+export function ReadingsTable({ fetcher, readOnly = false } = {}) {
   const router = useRouter();
+  const compact = useCompactTable();
   const [query, setQuery] = useState({ page: 1, pageSize: 10 });
   const [result, setResult] = useState({ data: [], meta: { total: 0 } });
   const [loading, setLoading] = useState(true);
@@ -47,7 +55,8 @@ export default function MyReadings() {
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== ''));
-    request('?' + params, { signal: controller.signal }).then(data => {
+    const load = fetcher ? fetcher(params, controller.signal) : request('?' + params, { signal: controller.signal });
+    load.then(data => {
       if (controller.signal.aborted) return;
       const lastPage = Math.max(1, data.meta.totalPages);
       if (query.page > lastPage) {
@@ -62,7 +71,7 @@ export default function MyReadings() {
       setLoading(false);
     });
     return () => controller.abort();
-  }, [query, request]);
+  }, [query, request, fetcher]);
 
   function loadPage(changes = {}) {
     setError('');
@@ -108,9 +117,9 @@ export default function MyReadings() {
   }
 
   return (
-    <section className="readings-page" aria-labelledby="readings-title">
+    <section className="readings-page" aria-labelledby={readOnly ? undefined : 'readings-title'}>
       <div className="readings-header">
-        <h1 id="readings-title">My Readings</h1>
+        {!readOnly && <h1 id="readings-title">My Readings</h1>}
         <DatePicker.RangePicker
           aria-label="Reading date range"
           placeholder={['Start date', 'End date']}
@@ -123,20 +132,20 @@ export default function MyReadings() {
             to: dates?.[1].format(dateFormat) ?? '',
           })}
         />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => showDialog('create')}>
+        {!readOnly && <Button type="primary" icon={<PlusOutlined />} onClick={() => showDialog('create')}>
           New reading
-        </Button>
+        </Button>}
       </div>
       {error && (
         <Alert className="readings-alert" type="error" showIcon message={error}
           action={<Button onClick={() => loadPage()}>Retry</Button>} />
       )}
-      <Table
+      {(!readOnly || !compact) && <Table
         size="small"
         rowKey="id"
         columns={[
           ...columns,
-          {
+          ...(readOnly ? [] : [{
             title: 'Actions',
             key: 'actions',
             align: 'right',
@@ -162,19 +171,22 @@ export default function MyReadings() {
                 />
               </div>
             ),
-          },
+          }]),
         ]}
         dataSource={error ? [] : result.data}
         loading={loading}
         scroll={{ x: 460 }}
-        locale={{ emptyText: error || loading ? null : 'No results' }}
+        locale={{ emptyText: error || loading ? null : readOnly ? 'No readings found' : 'No results' }}
         pagination={false}
-      />
-      <nav className="readings-pagination" aria-label="Readings pagination">
-        <Pagination
-          align="center"
-          size="small"
-          showLessItems
+      />}
+      {readOnly && compact && !error && <div className="doctor-cards">
+        {loading && !result.data.length ? <p role="status">Loading readings…</p>
+          : result.data.length ? <ul>{result.data.map(row => <li key={row.id}>
+            <div><strong>{displayDate(row.readingDate)}</strong><div>{row.slotLabel}</div></div>
+            <GlucoseValue value={row.valueMgDl} />
+          </li>)}</ul> : <p>No readings found</p>}
+      </div>}
+        <ListPagination label="Readings pagination"
           current={query.page}
           pageSize={query.pageSize}
           total={result.meta.total}
@@ -183,8 +195,7 @@ export default function MyReadings() {
           disabled={loading || Boolean(error)}
           onChange={(page, size) => loadPage({ page: size === query.pageSize ? page : 1, pageSize: size })}
         />
-      </nav>
-      <Modal
+      {!readOnly && <Modal
         {...settings}
         open={open}
         confirmLoading={saving}
@@ -234,7 +245,7 @@ export default function MyReadings() {
             <dd>{reading.valueMgDl} mg/dL</dd>
           </dl>
         )}
-      </Modal>
+      </Modal>}
     </section>
   );
 }

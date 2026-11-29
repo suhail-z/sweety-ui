@@ -1,3 +1,5 @@
+export const homeForRole = role => role === 'DOCTOR' ? '/patients' : '/readings';
+
 export async function authRequest(action, { method = 'GET', body } = {}) {
   try {
     return await fetch(`/api/auth/${action}`, {
@@ -12,7 +14,10 @@ export async function authRequest(action, { method = 'GET', body } = {}) {
 
 export async function authError(response, fallback = 'Something went wrong. Please try again.') {
   const body = await response.json().catch(() => null);
-  return new Error(body?.error?.message || body?.message || fallback);
+  return Object.assign(new Error(body?.error?.message || body?.message || fallback), {
+    field: body?.error?.field ?? body?.field,
+    code: body?.error?.code ?? body?.code,
+  });
 }
 
 /**
@@ -30,6 +35,7 @@ export async function authenticatedRequest(path, options = {}, onUnauthorized = 
     if (user) response = await send();
     if (response.status === 401 && !signal?.aborted) onUnauthorized();
   }
+  if (response.status === 403 && !signal?.aborted) window.dispatchEvent(new Event('sweety:forbidden'));
   return response;
 }
 

@@ -3,20 +3,24 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BarChartOutlined, HistoryOutlined, LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons';
+import { BarChartOutlined, HistoryOutlined, LogoutOutlined, MenuFoldOutlined, MenuOutlined, MenuUnfoldOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Avatar, Button, Drawer, Dropdown, Layout, Menu } from 'antd';
+import { useAuth } from './AuthContext';
+import PatientsPage from '../features/doctor/PatientsPage';
 import { authError, authRequest } from '../utils/auth';
 import Brand from './Brand';
 import MyReadings from './MyReadings';
 import ReportsPage from '../features/reports/ReportsPage';
 
 const navigation = [
-  { key: 'readings', href: '/readings', icon: <HistoryOutlined />, label: 'My Readings' },
-  { key: 'reports', href: '/reports', icon: <BarChartOutlined />, label: 'Reports' },
+  { key: 'readings', href: '/readings', icon: <HistoryOutlined />, label: 'My Readings', roles: ['PATIENT'] },
+  { key: 'reports', href: '/reports', icon: <BarChartOutlined />, label: 'Reports', roles: ['PATIENT'] },
+  { key: 'patients', href: '/patients', icon: <TeamOutlined />, label: 'Patients', roles: ['DOCTOR'] },
 ];
 
 export default function Workspace({ user, section }) {
   const router = useRouter();
+  const { setUser } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -29,6 +33,7 @@ export default function Workspace({ user, section }) {
     try {
       const response = await authRequest('logout', { method: 'POST' });
       if (!response.ok) throw await authError(response);
+      setUser(null);
       router.replace('/login');
     } catch (failure) {
       setError(failure.message);
@@ -37,21 +42,21 @@ export default function Workspace({ user, section }) {
   }
 
   const active = navigation.find(item => item.key === section);
-  const items = navigation.map(({ key, href, icon, label }) => ({
+  const items = navigation.filter(item => item.roles.includes(user.role)).map(({ key, href, icon, label }) => ({
     key, icon, title: label,
     label: <Link href={href} aria-current={key === section ? 'page' : undefined}
       onClick={() => setDrawerOpen(false)}>{label}</Link>,
   }));
 
   const accountMenu = [
-    { key: 'user', type: 'group', label: user.fullName, children: [
-      { key: 'logout', icon: <LogoutOutlined />, label: 'Sign out', disabled: signingOut, onClick: signOut },
+    { key: 'user', type: 'group', label: <><div>{user.fullName}</div><div>{user.email}</div></>, children: [
+      { key: 'logout', icon: <LogoutOutlined />, label: 'Log out', disabled: signingOut, onClick: signOut },
     ] },
   ];
 
   return (
     <Layout hasSider className="workspace">
-      <Layout.Sider theme="light" className="sidebar" width={240} collapsedWidth={80}
+      <Layout.Sider theme="light" className="sidebar" width={184} collapsedWidth={80}
         collapsed={collapsed} breakpoint="lg" onCollapse={setCollapsed} trigger={null}>
         <Brand compact={collapsed} />
         <nav aria-label="Main navigation">
@@ -84,7 +89,7 @@ export default function Workspace({ user, section }) {
         <Layout.Content className="workspace-content" aria-label={active.label}>
           {error && <Alert type="error" showIcon message={error}
             action={<Button onClick={signOut}>Retry sign-out</Button>} />}
-          {section === 'reports' ? <ReportsPage /> : <MyReadings />}
+          {section === 'patients' ? <PatientsPage /> : section === 'reports' ? <ReportsPage /> : <MyReadings />}
         </Layout.Content>
       </Layout>
     </Layout>

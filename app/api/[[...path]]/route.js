@@ -22,7 +22,7 @@ async function proxy(request) {
       ...(request.body && { body: request.body, duplex: 'half' }),
       cache: 'no-store',
       redirect: 'manual',
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
     });
     const outgoing = new Headers({ 'Cache-Control': 'no-store' });
     const contentType = response.headers.get('content-type');
