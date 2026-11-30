@@ -10,11 +10,14 @@ vi.mock('../../../utils/auth', async importOriginal => ({
 const request = vi.mocked(authenticatedRequest);
 beforeEach(() => { request.mockReset(); });
 
-it('sends the report date and abort signal through the authenticated client', async () => {
+it('sends the report date, timezone and abort signal through the authenticated client', async () => {
   const signal = new AbortController().signal;
   request.mockResolvedValueOnce(Response.json({ report: 'month-to-date' }));
   await expect(getReport('month-to-date', '2026-11-04', signal)).resolves.toEqual({ report: 'month-to-date' });
-  expect(request).toHaveBeenCalledWith('/api/reports/month-to-date?date=2026-11-04', { signal });
+  expect(request).toHaveBeenCalledWith('/api/reports/month-to-date?date=2026-11-04', {
+    signal,
+    headers: { 'X-Client-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone },
+  });
 });
 
 it('shows the server validation message and maps other failures to the generic message', async () => {
